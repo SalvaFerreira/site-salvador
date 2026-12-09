@@ -1,6 +1,7 @@
 ---
 import City from "./City";
 import Head from "./Head.astro";
+import Intro from "./Intro.astro";
 import { CV_IMAGE, CV_PATH, getContact, getHomeTitle, getPerson, getPlaces, getProfile, htmlOf, PORTRAIT, hasCv, pathOf, SITE_NAME, type Entry } from "../lib/places";
 import "../styles/global.css";
 
@@ -49,6 +50,23 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
       // ?shot hides the interface, for taking the preview images.
       if (new URLSearchParams(location.search).has("shot")) document.documentElement.classList.add("shot");
     </script>
+    {
+      /* The opening (Intro.astro): set before the first paint, so the map never flashes first.
+         Home page only, once per visit; ?intro shows it again. */
+      !entry && (
+        <script is:inline>
+          (function () {
+            var params = new URLSearchParams(location.search);
+            if (params.has("shot")) return;
+            var seen = null;
+            try {
+              seen = sessionStorage.getItem("intro-seen");
+            } catch (e) {}
+            if (!seen || params.has("intro")) document.documentElement.classList.add("intro");
+          })();
+        </script>
+      )
+    }
   </head>
   <body class="city-page">
     {/* Keyboard: straight to the places, past the profile card. */}
@@ -90,6 +108,12 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
       <button type="button" class="topbar-toggle" id="topbar-toggle" aria-expanded="true" aria-controls="topbar-more">
         Hide details
       </button>
+      {/* Only during the opening (Intro.astro), in the place of the toggle. */}
+      {!entry && (
+        <button type="button" class="intro-go" id="intro-go">
+          Explore the map
+        </button>
+      )}
       <nav aria-label="Site">
         {hasCv && <a href={CV_PATH} class="cv-open">CV</a>}
         <button type="button" id="tour-start" hidden>Tour</button>
@@ -210,6 +234,8 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
         });
       })();
     </script>
+
+    {!entry && <Intro />}
 
     {
       hasCv && (

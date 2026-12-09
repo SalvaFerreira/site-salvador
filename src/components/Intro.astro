@@ -1,0 +1,111 @@
+---
+/**
+ * The opening of the home page. The profile card (the .topbar of CityPage.astro) is shown
+ * large in the middle of the screen over a plain cover, while the city loads behind it,
+ * so nobody waits on a loading note. "Explore the map" sends the card to its corner and
+ * lifts the cover; the camera then settles on the places (CameraRig in City.tsx, on the
+ * "intro:end" event).
+ *
+ * The class "intro" on <html> is set by a script in the head of CityPage.astro: only on
+ * the home page, once per visit (sessionStorage), never with ?shot. ?intro forces it.
+ */
+---
+
+<div class="intro-cover" id="intro" aria-hidden="true"></div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    if (!root.classList.contains("intro")) return;
+    var bar = document.getElementById("topbar");
+    var cover = document.getElementById("intro");
+    var go = document.getElementById("intro-go");
+    var canAnimate = typeof bar.animate === "function";
+    // Everything but the card waits under the cover, out of reach of the keyboard too.
+    var waiting = Array.prototype.slice.call(document.querySelectorAll("astro-island, .controls, .attribution, .skip-link, #loading"));
+    waiting.forEach(function (el) {
+      el.inert = true;
+    });
+
+    /** The card's place in the middle: moved and scaled from its corner, its layout untouched. */
+    function middle() {
+      var w = bar.offsetWidth;
+      var h = bar.offsetHeight;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var s = Math.min(vw > 700 ? 1.3 : 1, (vw - 32) / w, (vh - 40) / h);
+      var dx = vw / 2 - (bar.offsetLeft + w / 2);
+      var dy = vh / 2 - (bar.offsetTop + h / 2);
+      return "translate(" + dx + "px, " + dy + "px) scale(" + s + ")";
+    }
+
+    var state = "presenting";
+    bar.style.transform = middle();
+    root.classList.add("intro-shown");
+
+    function onResize() {
+      if (state === "presented" || state === "presenting") bar.style.transform = middle();
+    }
+    window.addEventListener("resize", onResize);
+
+    function presented() {
+      if (state !== "presenting") return;
+      state = "presented";
+      go.focus({ preventScroll: true });
+    }
+    presented();
+
+    /** To the corner: the card flies back to its place and the cover lifts. */
+    function leave() {
+      if (state === "leaving" || state === "done") return;
+      state = "leaving";
+      window.removeEventListener("resize", onResize);
+      try {
+        sessionStorage.setItem("intro-seen", "1");
+      } catch (e) {}
+
+      var first = bar.getBoundingClientRect();
+      // Folded cards (phones) fold only once they are in the corner, so the flight keeps one shape.
+      root.classList.add("intro-leaving");
+      root.classList.remove("intro");
+      bar.style.transform = "";
+      var last = bar.getBoundingClientRect();
+      waiting.forEach(function (el) {
+        el.inert = false;
+      });
+      var folded = bar.classList.contains("is-folded");
+      // The city frames its places under the card: now if the card keeps its size, after the fold if not.
+      if (!folded) window.dispatchEvent(new Event("intro:end"));
+
+      function done() {
+        state = "done";
+        root.classList.remove("intro-leaving", "intro-shown");
+        bar.style.transformOrigin = "";
+        if (folded) window.dispatchEvent(new Event("intro:end"));
+      }
+
+      if (!canAnimate) {
+        done();
+        return;
+      }
+      bar.style.transformOrigin = "0 0";
+      var scale = first.width / last.width;
+      var flight = bar.animate(
+        [
+          { transform: "translate(" + (first.left - last.left) + "px, " + (first.top - last.top) + "px) scale(" + scale + ")" },
+          { transform: "none" },
+        ],
+        { duration: 750, easing: "cubic-bezier(0.7, 0, 0.2, 1)" },
+      );
+      var lift = cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 150, easing: "ease-in-out", fill: "forwards" });
+      Promise.all([flight.finished, lift.finished]).then(done, done);
+    }
+
+    go.addEventListener("click", leave);
+    // A click anywhere off the card goes to the map too.
+    cover.addEventListener("click", leave);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && (state === "presenting" || state === "presented")) leave();
+    });
+  })();
+</script>

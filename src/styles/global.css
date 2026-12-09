@@ -1651,3 +1651,74 @@ html:not(.city-ready) .skip-link {
     grid-template-columns: 1fr;
   }
 }
+
+/* The opening (Intro.astro): the profile card large in the middle, over a plain cover,
+   while the city loads underneath. The card is the top bar itself, moved and scaled. */
+.intro-cover {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #22252b;
+}
+
+html.intro .intro-cover,
+html.intro-leaving .intro-cover {
+  display: block;
+}
+
+html.intro .topbar,
+html.intro-leaving .topbar {
+  z-index: 31;
+}
+
+html.intro .topbar {
+  transform-origin: 50% 50%;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Until the script has placed it in the middle: no flash of the card in its corner. */
+html.intro:not(.intro-shown) .topbar {
+  visibility: hidden;
+}
+
+/* The whole card during the opening and its flight, even where it starts folded. */
+html.intro .topbar-more,
+html.intro-leaving .topbar-more {
+  display: block;
+}
+
+html.intro .topbar-toggle {
+  display: none;
+}
+
+.intro-go {
+  display: none;
+}
+
+html.intro .intro-go {
+  display: inline-block;
+  grid-column: 1;
+  justify-self: start;
+  margin-top: 10px;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+  font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s ease-out;
+}
+
+html.intro .intro-go:hover {
+  transform: translateY(-1px);
+}
+
+html.intro .intro-go:active {
+  transform: scale(0.97);
+}
+
+html.intro .agents-link {
+  align-self: center;
+}
