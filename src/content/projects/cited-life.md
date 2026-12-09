@@ -13,7 +13,7 @@ tagline: "In development"
 # MEO Arena, Parque das Nações: where Web Summit is held (as placed in OpenStreetMap).
 coordinates: [-9.093940, 38.768454]
 order: 8.5
-# Start: orders the Tour.
+# Start: orders the places by when they happened.
 date: "2026-11"
 # Sections of the Cited Life website (Desktop/website-citedlife), taken at 1440 px wide.
 # The budget and pricing sections are left out on purpose.
