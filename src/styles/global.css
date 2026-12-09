@@ -1722,3 +1722,62 @@ html.intro .intro-go:active {
 html.intro .agents-link {
   align-self: center;
 }
+
+/* The photo that bounces in, its shadow and the ripples where it lands (Intro.astro) */
+.intro-ball,
+.intro-shadow {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+html.intro .intro-ball,
+html.intro .intro-shadow {
+  display: block;
+}
+
+.intro-ball {
+  z-index: 32;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--paper);
+  transform: translate(-200px, -200px);
+  will-change: transform;
+}
+
+.intro-ball img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.intro-shadow {
+  z-index: 30;
+  width: 70px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  filter: blur(3px);
+  opacity: 0;
+}
+
+.intro-ripple {
+  position: fixed;
+  z-index: 30;
+  width: 80px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* The ball becomes the photo of the card: the photo waits until it lands. */
+html.intro:not(.intro-landed) .topbar-photo {
+  opacity: 0;
+}

@@ -12,6 +12,10 @@
 ---
 
 <div class="intro-cover" id="intro" aria-hidden="true"></div>
+<div class="intro-shadow" id="intro-shadow" aria-hidden="true"></div>
+<div class="intro-ball" id="intro-ball" aria-hidden="true">
+  <img src="/images/salvador-intro.webp" alt="" width="88" height="88" />
+</div>
 
 <script is:inline>
   (function () {
@@ -36,28 +40,215 @@
       var s = Math.min(vw > 700 ? 1.3 : 1, (vw - 32) / w, (vh - 40) / h);
       var dx = vw / 2 - (bar.offsetLeft + w / 2);
       var dy = vh / 2 - (bar.offsetTop + h / 2);
-      return "translate(" + dx + "px, " + dy + "px) scale(" + s + ")";
+      return {
+        s: s,
+        at: function (k) {
+          return "translate(" + dx + "px, " + dy + "px) scale(" + s * k + ")";
+        },
+      };
     }
 
+    var ball = document.getElementById("intro-ball");
+    var shadow = document.getElementById("intro-shadow");
+    var photo = bar.querySelector(".topbar-photo");
     var state = "presenting";
-    bar.style.transform = middle();
-    root.classList.add("intro-shown");
+    var running = [];
+    var timers = [];
+    function track(animation) {
+      running.push(animation);
+      return animation;
+    }
+    function later(fn, ms) {
+      timers.push(setTimeout(fn, ms));
+    }
 
     function onResize() {
-      if (state === "presented" || state === "presenting") bar.style.transform = middle();
+      if (state === "presented") bar.style.transform = middle().at(1);
     }
     window.addEventListener("resize", onResize);
 
+    /** The card in the middle, whole and still: the state every path ends in before "Explore". */
     function presented() {
       if (state !== "presenting") return;
       state = "presented";
+      timers.forEach(clearTimeout);
+      running.forEach(function (a) {
+        a.cancel();
+      });
+      ball.hidden = true;
+      shadow.hidden = true;
+      bar.style.transform = middle().at(1);
+      root.classList.add("intro-shown", "intro-landed");
       go.focus({ preventScroll: true });
     }
-    presented();
+
+    // The opening act: the photo drops in like a ball, bounces twice (squashing on each
+    // landing, with a ripple on the floor), then the card pops open around it and the
+    // ball hops into its place at the corner of the card.
+    var BALL = 88;
+    var BOUNCE_MS = 1300;
+    var fall = "cubic-bezier(0.55, 0, 1, 0.45)";
+    var rise = "cubic-bezier(0, 0.55, 0.45, 1)";
+
+    function ripple(size) {
+      var ring = document.createElement("div");
+      ring.className = "intro-ripple";
+      ring.setAttribute("aria-hidden", "true");
+      ring.style.left = window.innerWidth / 2 - 40 + "px";
+      ring.style.top = window.innerHeight / 2 + BALL / 2 - 10 + "px";
+      cover.after(ring);
+      track(
+        ring.animate(
+          [
+            { transform: "scale(0.5)", opacity: 0.9 },
+            { transform: "scale(" + size + ")", opacity: 0 },
+          ],
+          { duration: 700, easing: "cubic-bezier(0.1, 0.6, 0.3, 1)", fill: "forwards" },
+        ),
+      ).finished.then(
+        function () {
+          ring.remove();
+        },
+        function () {
+          ring.remove();
+        },
+      );
+    }
+
+    function bounce() {
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var x = vw / 2 - BALL / 2;
+      var g = vh / 2 - BALL / 2; // top of the ball resting on the floor
+      function at(y, sx, sy) {
+        return "translate(" + x + "px, " + y + "px) scale(" + sx + ", " + sy + ")";
+      }
+      ball.style.transformOrigin = "50% 100%";
+      track(
+        ball.animate(
+          [
+            { offset: 0, transform: at(-BALL - 40, 0.86, 1.16), easing: fall },
+            { offset: 0.36, transform: at(g, 1, 1), easing: "ease-out" },
+            { offset: 0.42, transform: at(g, 1.32, 0.7), easing: "ease-in-out" },
+            { offset: 0.48, transform: at(g, 0.94, 1.08), easing: rise },
+            { offset: 0.63, transform: at(g - 130, 1, 1), easing: fall },
+            { offset: 0.77, transform: at(g, 1, 1), easing: "ease-out" },
+            { offset: 0.81, transform: at(g, 1.16, 0.86), easing: rise },
+            { offset: 0.9, transform: at(g - 28, 1, 1), easing: fall },
+            { offset: 1, transform: at(g, 1, 1) },
+          ],
+          { duration: BOUNCE_MS, fill: "forwards" },
+        ),
+      );
+      // The shadow on the floor: small and faint while the ball is up, dark when it lands.
+      shadow.style.left = vw / 2 - 35 + "px";
+      shadow.style.top = vh / 2 + BALL / 2 - 6 + "px";
+      function dark(k) {
+        return { transform: "scale(" + (0.3 + 0.7 * k) + ")", opacity: 0.15 + 0.6 * k };
+      }
+      track(
+        shadow.animate(
+          [
+            Object.assign({ offset: 0, easing: fall }, dark(0)),
+            Object.assign({ offset: 0.36, easing: "ease-out" }, dark(1)),
+            Object.assign({ offset: 0.48, easing: rise }, dark(1)),
+            Object.assign({ offset: 0.63, easing: fall }, dark(0.35)),
+            Object.assign({ offset: 0.77, easing: "ease-out" }, dark(1)),
+            Object.assign({ offset: 0.9, easing: fall }, dark(0.8)),
+            Object.assign({ offset: 1 }, dark(1)),
+          ],
+          { duration: BOUNCE_MS, fill: "forwards" },
+        ),
+      );
+      later(function () {
+        ripple(3.2);
+      }, BOUNCE_MS * 0.36);
+      later(function () {
+        ripple(2);
+      }, BOUNCE_MS * 0.77);
+      later(pop, BOUNCE_MS + 60);
+    }
+
+    function pop() {
+      var m = middle();
+      bar.style.transform = m.at(1);
+      root.classList.add("intro-shown");
+      // Where the photo sits in the card once it has opened.
+      var slot = photo.getBoundingClientRect();
+      track(
+        bar.animate(
+          [
+            { transform: m.at(0.5), opacity: 0 },
+            { transform: m.at(1.035), opacity: 1, offset: 0.55 },
+            { transform: m.at(1) },
+          ],
+          { duration: 580, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" },
+        ),
+      );
+      // The lines of the card follow one another in.
+      Array.prototype.forEach.call(bar.children, function (child, i) {
+        track(
+          child.animate(
+            [
+              { opacity: 0, transform: "translateY(8px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 420, delay: 140 + i * 45, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "backwards" },
+          ),
+        );
+      });
+      track(shadow.animate([{ opacity: 0.75 }, { opacity: 0 }], { duration: 200, fill: "forwards" }));
+
+      // The hop: up in an arc and down into the photo's place, shrinking on the way.
+      var from = ball.getBoundingClientRect();
+      var k = slot.width / BALL;
+      var midX = (from.left + slot.left) / 2;
+      var midY = Math.min(from.top, slot.top) - 90;
+      ball.style.transformOrigin = "0 0";
+      var hop = track(
+        ball.animate(
+          [
+            { transform: "translate(" + from.left + "px, " + from.top + "px) scale(1)", borderRadius: "50%", easing: rise },
+            { transform: "translate(" + midX + "px, " + midY + "px) scale(" + (1 + k) / 2 + ")", borderRadius: "50%", offset: 0.45, easing: fall },
+            {
+              transform: "translate(" + slot.left + "px, " + slot.top + "px) scale(" + k + ")",
+              borderRadius: (4 * m.s) / k + "px",
+              boxShadow: "0 0 0 0 rgba(244, 239, 230, 0)",
+            },
+          ],
+          { duration: 620, fill: "forwards" },
+        ),
+      );
+      hop.finished.then(function () {
+        root.classList.add("intro-landed");
+        track(ball.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
+        later(presented, 200);
+      }, function () {});
+    }
+
+    if (!canAnimate) {
+      presented();
+    } else {
+      // Starts once the photo is in, so the ball never falls empty (but does not wait long for it).
+      var img = ball.querySelector("img");
+      var started = false;
+      var start = function () {
+        if (started || state !== "presenting") return;
+        started = true;
+        bounce();
+      };
+      if (img.complete) start();
+      else {
+        img.addEventListener("load", start);
+        img.addEventListener("error", presented);
+        later(start, 700);
+      }
+    }
 
     /** To the corner: the card flies back to its place and the cover lifts. */
     function leave() {
       if (state === "leaving" || state === "done") return;
+      presented();
       state = "leaving";
       window.removeEventListener("resize", onResize);
       try {
@@ -79,7 +270,7 @@
 
       function done() {
         state = "done";
-        root.classList.remove("intro-leaving", "intro-shown");
+        root.classList.remove("intro-leaving", "intro-shown", "intro-landed");
         bar.style.transformOrigin = "";
         if (folded) window.dispatchEvent(new Event("intro:end"));
       }
@@ -101,11 +292,15 @@
       Promise.all([flight.finished, lift.finished]).then(done, done);
     }
 
+    // While the ball bounces, a click or Escape skips to the card; once it is up, they go to the map.
+    function skipOrLeave() {
+      if (state === "presenting") presented();
+      else leave();
+    }
     go.addEventListener("click", leave);
-    // A click anywhere off the card goes to the map too.
-    cover.addEventListener("click", leave);
+    cover.addEventListener("click", skipOrLeave);
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && (state === "presenting" || state === "presented")) leave();
+      if (event.key === "Escape" && (state === "presenting" || state === "presented")) skipOrLeave();
     });
   })();
 </script>
