@@ -27,13 +27,6 @@ const CATEGORY_NAME: Record<Category, string> = {
   personal: "Personal project",
 };
 
-interface Tour {
-  position: number;
-  total: number;
-  onPrevious?: () => void;
-  onNext?: () => void;
-}
-
 interface Props {
   stop: Stop;
   /** The stop's projects, in reading order: one, or several that share a place. */
@@ -41,13 +34,12 @@ interface Props {
   /** Slug of the project the address points at. */
   active: string;
   onClose: () => void;
-  tour?: Tour;
   /** mailto: link and LinkedIn profile, offered at the end of every panel. */
   email?: string;
   linkedin?: string;
 }
 
-export default function Panel({ stop, projects, active, onClose, tour, email, linkedin }: Props) {
+export default function Panel({ stop, projects, active, onClose, email, linkedin }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const first = projects[0];
   const shared = projects.length > 1;
@@ -79,21 +71,8 @@ export default function Panel({ stop, projects, active, onClose, tour, email, li
   return createPortal(
     <aside className="panel" aria-labelledby="panel-title">
       <div className="panel-bar">
-        {tour && (
-          <nav className="panel-tour" aria-label="Tour">
-            <span>
-              {tour.position} / {tour.total}
-            </span>
-            <button type="button" onClick={tour.onPrevious} disabled={!tour.onPrevious}>
-              Previous
-            </button>
-            <button type="button" onClick={tour.onNext} disabled={!tour.onNext}>
-              Next
-            </button>
-          </nav>
-        )}
         <button type="button" className="panel-close" onClick={onClose}>
-          {tour ? "Exit" : "Close"}
+          Close
         </button>
       </div>
 

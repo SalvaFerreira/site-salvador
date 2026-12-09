@@ -114,7 +114,6 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
       )}
       <nav aria-label="Site">
         {hasCv && <a href={CV_PATH} class="cv-open">CV</a>}
-        <button type="button" id="tour-start" hidden>Tour</button>
         {
           contact.email && (
             <button type="button" class="copy-email nav-icon" data-email={contact.email.replace(/^mailto:/, "")}>

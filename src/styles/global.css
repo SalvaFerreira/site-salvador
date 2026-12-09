@@ -66,7 +66,7 @@ button:focus-visible {
   z-index: 10;
 }
 
-/* Who this is and where to go: name, thesis, List, Tour, Contact */
+/* Who this is and where to go: name, thesis, CV, contact */
 .topbar {
   top: 14px;
   left: 14px;
@@ -1011,7 +1011,7 @@ html:not(.city-ready) .skip-link {
   box-shadow: -6px 0 24px rgba(0, 0, 0, 0.25);
 }
 
-/* Close (and the tour) stay at the top of the panel while its text scrolls. */
+/* Close stays at the top of the panel while its text scrolls. */
 .panel-bar {
   position: sticky;
   top: 0;
@@ -1024,34 +1024,6 @@ html:not(.city-ready) .skip-link {
   padding: 16px var(--panel-pad-x) 12px;
   background: #16181c;
   font-size: 13px;
-}
-
-.panel-tour {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-}
-
-.panel-tour button {
-  min-height: 32px;
-  padding: 4px 14px;
-  border: 1px solid #44474e;
-  border-radius: 999px;
-  background: none;
-  color: var(--paper);
-  font: inherit;
-  cursor: pointer;
-}
-
-.panel-tour button:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.panel-tour button:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 .panel-close {

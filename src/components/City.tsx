@@ -62,7 +62,7 @@ export interface Stop {
   label: string;
   /** What it is for Salvador, after the name on the label: role and year. */
   line: string;
-  /** Start of the earliest member, if known: orders the Tour. */
+  /** Start of the earliest member, if known: orders the places by when they happened. */
   date?: string;
   category?: Category;
   /** Logo of the first member that has one. */
@@ -695,7 +695,7 @@ function LabelPositioner({ spots, places, panelOpen }: { spots: RefObject<LabelS
       const away = px < left || px > right || py < top || py > bottom;
 
       // While a panel is open, only the places in sight keep a label: the rest would
-      // pile up at the edges beside the text being read. Close or Tour reaches them.
+      // pile up at the edges beside the text being read. Close reaches them.
       if (away && panelOpen) {
         if (el.dataset.at !== "gone") {
           el.dataset.at = "gone";
@@ -1078,9 +1078,8 @@ export default function City({
   const live = useMemo(canRunCity, []);
   const allStops = useMemo(() => toStops(projects), [projects]);
   const [filter, setFilter] = useState<Filter>("all");
-  // Everything that lists places (labels, strip, Tour) sees only the chosen category.
+  // Everything that lists places (labels, strip) sees only the chosen category.
   const stops = useMemo(() => (filter === "all" ? allStops : allStops.filter((s) => s.category === filter)), [allStops, filter]);
-  const [touring, setTouring] = useState(false);
   const weather = useWeather();
   const [holiday, setHoliday] = useState<Holiday | null>(null);
   // ?time=HH:MM shows the city at that time of day (for checking things and for the preview images).
@@ -1122,7 +1121,6 @@ export default function City({
     };
   }, [projects]);
   const current = selected >= 0 ? projects[selected] : null;
-  const stopAt = stops.findIndex((s) => s.members.includes(selected));
   // A place opened from a link stays open even when the filter leaves it out.
   const stop = allStops.find((s) => s.members.includes(selected)) ?? null;
 
@@ -1137,22 +1135,7 @@ export default function City({
     },
     [projects],
   );
-  const close = useCallback(() => {
-    setTouring(false);
-    select(-1);
-  }, [select]);
-
-  // Tour: the stops one after the other, in the order they happened (see toStops).
-  const goToStop = useCallback(
-    (at: number) => {
-      if (at >= 0 && at < stops.length) select(stops[at].members[0]);
-    },
-    [stops, select],
-  );
-  const startTour = useCallback(() => {
-    setTouring(true);
-    goToStop(0);
-  }, [goToStop]);
+  const close = useCallback(() => select(-1), [select]);
 
   useEffect(() => {
     const onPop = () => setSelected(projects.findIndex((p) => p.path === trim(window.location.pathname)));
@@ -1165,23 +1148,18 @@ export default function City({
   }, [current, homeTitle]);
 
   // The camera frames the chosen places itself (CameraRig).
-  const chooseFilter = (value: Filter) => {
-    setTouring(false);
-    setFilter(value);
-  };
+  const chooseFilter = (value: Filter) => setFilter(value);
 
   usePageButton("zoom-in", live, () => api.current?.zoomBy(1.6));
   usePageButton("zoom-out", live, () => api.current?.zoomBy(1 / 1.6));
   usePageButton("go-home", live, () => api.current?.home());
-  usePageButton("tour-start", true, startTour);
 
   // On phones the map controls step aside while a panel is open (global.css).
   useEffect(() => {
     document.documentElement.classList.toggle("panel-open", stop !== null);
   }, [stop]);
 
-  // Keyboard: + and - zoom, Home shows all the places, arrows slide the map
-  // (or step through the tour while it is running).
+  // Keyboard: + and - zoom, Home shows all the places, arrows slide the map.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const typing = (event.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable]");
@@ -1199,12 +1177,10 @@ export default function City({
           api.current?.home();
           break;
         case "ArrowLeft":
-          if (touring) goToStop(stopAt - 1);
-          else api.current?.panBy(-step, 0);
+          api.current?.panBy(-step, 0);
           break;
         case "ArrowRight":
-          if (touring) goToStop(stopAt + 1);
-          else api.current?.panBy(step, 0);
+          api.current?.panBy(step, 0);
           break;
         case "ArrowUp":
           if (stop) return; // leave the arrows to the panel's own scrolling
@@ -1221,7 +1197,7 @@ export default function City({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [touring, stopAt, stop, goToStop]);
+  }, [stop]);
 
   const labelled = stops.filter((s) => s.onMap);
   spots.current.length = labelled.length;
@@ -1351,16 +1327,6 @@ export default function City({
           onClose={close}
           email={email}
           linkedin={linkedin}
-          tour={
-            touring
-              ? {
-                  position: stopAt + 1,
-                  total: stops.length,
-                  onPrevious: stopAt > 0 ? () => goToStop(stopAt - 1) : undefined,
-                  onNext: stopAt < stops.length - 1 ? () => goToStop(stopAt + 1) : undefined,
-                }
-              : undefined
-          }
         />
       )}
       {showStats && live && (
