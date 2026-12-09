@@ -170,6 +170,8 @@ const FLIGHT_SECONDS = 2.4;
 const GENTLE_FLIGHT_SECONDS = 1;
 /** How much closer the city waits behind the opening card, before pulling back to show all the places. */
 const OPENING_ZOOM_IN = 1.5;
+/** About how tall the details over a label are (.place-more in global.css), for choosing whether they open up or down. */
+const DETAILS_HEIGHT_PX = 250;
 /** Pixels per metre at one of Salvador's buildings: close enough to see the building itself. */
 const PLACE_ZOOM = 3.2;
 const PANEL_WIDTH_PX = 620;
@@ -725,8 +727,8 @@ function LabelPositioner({ spots, places, panelOpen }: { spots: RefObject<LabelS
       el.style.visibility = "visible";
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       el.classList.toggle("is-away", away);
-      // Near the top of the screen the details open downwards instead of up.
-      el.classList.toggle("opens-down", y < size.height * 0.42);
+      // Near the top of the screen, or where they would reach the profile card, the details open downwards.
+      el.classList.toggle("opens-down", y < size.height * 0.42 || y - DETAILS_HEIGHT_PX < top);
       if (away) el.style.setProperty("--toward", `${angle}rad`);
     }
   });
