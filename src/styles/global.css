@@ -1,7 +1,7 @@
 :root {
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --ink: #1f2126;
-  --chip: rgba(31, 33, 38, 0.94);
+  --chip: #1f2126;
   --paper: #f4efe6;
   --muted: #b3ada1;
   /* Colour of work places and of the interface (CATEGORY_COLOR.job in City.tsx). */
