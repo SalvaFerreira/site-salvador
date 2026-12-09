@@ -168,6 +168,8 @@ const NOW_LABEL_Y = 62;
 const FLIGHT_SECONDS = 2.4;
 /** With reduced motion the camera still travels, but briefly and without pulling back. */
 const GENTLE_FLIGHT_SECONDS = 1;
+/** How much closer the city waits behind the opening card, before pulling back to show all the places. */
+const OPENING_ZOOM_IN = 1.5;
 /** Pixels per metre at one of Salvador's buildings: close enough to see the building itself. */
 const PLACE_ZOOM = 3.2;
 const PANEL_WIDTH_PX = 620;
@@ -426,6 +428,13 @@ function CameraRig({ place, overview, reducedMotion, view, panelOpen, api }: Rig
     lift: number;
   } | null>(null);
   const first = useRef(true);
+  // Counts the opening card's moves to its corner (Intro.astro, "intro:end"): the opening view is measured again then.
+  const [cardMoved, setCardMoved] = useState(0);
+  useEffect(() => {
+    const onEnd = () => setCardMoved((n) => n + 1);
+    window.addEventListener("intro:end", onEnd);
+    return () => window.removeEventListener("intro:end", onEnd);
+  }, []);
 
   // Zooming out stops when the screen would reach past the map on its short side.
   const minZoom = useMemo(() => {
@@ -463,7 +472,8 @@ function CameraRig({ place, overview, reducedMotion, view, panelOpen, api }: Rig
       .addScaledVector(SCREEN_RIGHT, (minR + maxR) / 2)
       .addScaledVector(SCREEN_UP, (minU + maxU) / 2 + (top - bottom) / 2 / (zoom * SIN_ELEVATION));
     return { target, zoom };
-  }, [overview, size, minZoom]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overview, size, minZoom, cardMoved]);
 
   /** Moves a look-at point so that nothing outside the map is on screen at this zoom. */
   const confine = useCallback(
@@ -532,7 +542,9 @@ function CameraRig({ place, overview, reducedMotion, view, panelOpen, api }: Rig
       // ?at=x,y,zoom opens somewhere else (map metres east and north of Praça do Comércio), for checking things.
       const at = new URLSearchParams(window.location.search).get("at")?.split(",").map(Number) ?? [];
       const custom = at.length === 3 && at.every(Number.isFinite);
-      const z = Math.max(minZoom, custom ? at[2] : home.zoom);
+      // Behind the opening card the city waits a little closer in, and pulls back to the places when the card leaves (below).
+      const opening = !custom && document.documentElement.classList.contains("intro");
+      const z = Math.max(minZoom, custom ? at[2] : opening ? home.zoom * OPENING_ZOOM_IN : home.zoom);
       apply(confine(custom ? new Vector3(at[0], 0, -at[1]) : home.target.clone(), z), z);
       controls.update();
     }
@@ -558,6 +570,14 @@ function CameraRig({ place, overview, reducedMotion, view, panelOpen, api }: Rig
       api.current = null;
     };
   }, [api, controls, camera, flyTo, home]);
+
+  // The opening card has gone to its corner (Intro.astro): pull back from the closer waiting view
+  // to the places, framed under the card's final size.
+  useEffect(() => {
+    if (cardMoved === 0 || place || !controls) return;
+    flyTo(home.target, home.zoom, 1.5);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardMoved]);
 
   // A new filter frames its places (but not while a panel is open, nor on first paint).
   const framed = useRef(overview);
