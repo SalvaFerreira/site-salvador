@@ -47,8 +47,12 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
   <head>
     <Head title={entry?.data.title} fullTitle={entry ? undefined : homeTitle} description={description} image={entry?.id} jsonLd={person} />
     <script is:inline>
-      // ?shot hides the interface, for taking the preview images.
-      if (new URLSearchParams(location.search).has("shot")) document.documentElement.classList.add("shot");
+      // ?shot hides the interface, for taking the preview images; ?shot=labels keeps the labels of the places.
+      (function () {
+        var shot = new URLSearchParams(location.search).get("shot");
+        if (shot !== null) document.documentElement.classList.add("shot");
+        if (shot === "labels") document.documentElement.classList.add("shot-labels");
+      })();
     </script>
     {
       /* The opening (Intro.astro): set before the first paint, so the map never flashes first.

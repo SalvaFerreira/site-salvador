@@ -25,10 +25,11 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 
-async function shoot(path, file, width, height) {
-  await page.setViewport({ width, height });
+async function shoot(path, file, width, height, shot = "", scale = 1) {
+  // A smaller screen at a higher density: the same image, with bigger text and labels.
+  await page.setViewport({ width: width / scale, height: height / scale, deviceScaleFactor: scale });
   // In daylight, whatever the hour in Lisbon when the images are taken.
-  await page.goto(`${BASE}${path}?shot&time=13:00`, { waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.goto(`${BASE}${path}?shot=${shot}&time=13:00`, { waitUntil: "domcontentloaded", timeout: 90000 });
   await page.waitForFunction(() => window.__city?.loadMs > 0, { timeout: 90000 });
   await new Promise((resolve) => setTimeout(resolve, 3000));
   await page.screenshot({ path: file, type: "jpeg", quality: 82 });
@@ -37,7 +38,9 @@ async function shoot(path, file, width, height) {
 
 fs.mkdirSync("public/og", { recursive: true });
 await shoot("/", "public/city.jpg", 1600, 1000);
-await shoot("/", "public/og/home.jpg", 1200, 630);
+// The link preview of the home page shows the places, so it reads as this site at a glance,
+// with labels large enough to read in the small preview LinkedIn shows.
+await shoot("/", "public/og/home.jpg", 1200, 630, "labels", 1.5);
 
 // The sitemap knows every place and its address; the last part of the address is the
 // name of its content file, which is the name Head.astro looks for in public/og/.

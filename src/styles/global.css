@@ -1237,7 +1237,7 @@ html:not(.city-ready) .skip-link {
 .shot .place-strip,
 .shot .colour-key,
 .shot .attribution,
-.shot .labels,
+.shot:not(.shot-labels) .labels,
 .shot .panel,
 .shot .stats {
   display: none;
