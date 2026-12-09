@@ -117,13 +117,41 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
         <button type="button" id="tour-start" hidden>Tour</button>
         {
           contact.email && (
-            <button type="button" class="copy-email" data-email={contact.email.replace(/^mailto:/, "")}>
-              Email
+            <button type="button" class="copy-email nav-icon" data-email={contact.email.replace(/^mailto:/, "")}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <rect x="1.5" y="3.2" width="13" height="9.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"></rect>
+                <path d="m2.2 4.3 5.8 4.6 5.8-4.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path>
+              </svg>
+              <span>Email</span>
             </button>
           )
         }
-        {contact.linkedin && <a href={contact.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
-        {profile.github && <a href={profile.github} target="_blank" rel="noopener">GitHub</a>}
+        {
+          contact.linkedin && (
+            <a class="nav-icon" href={contact.linkedin} target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M13.6 0H2.4A2.4 2.4 0 0 0 0 2.4v11.2A2.4 2.4 0 0 0 2.4 16h11.2a2.4 2.4 0 0 0 2.4-2.4V2.4A2.4 2.4 0 0 0 13.6 0ZM4.8 13.6H2.4V6h2.4v7.6ZM3.6 4.9a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Zm10 8.7h-2.4V9.9c0-.9 0-2-1.2-2s-1.4 1-1.4 2v3.7H6.2V6h2.3v1h.1c.3-.6 1.1-1.2 2.3-1.2 2.4 0 2.9 1.6 2.9 3.7v4.1Z"
+                ></path>
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+          )
+        }
+        {
+          profile.github && (
+            <a class="nav-icon" href={profile.github} target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                ></path>
+              </svg>
+              <span>GitHub</span>
+            </a>
+          )
+        }
       </nav>
       {/* For software reading the site on someone's behalf: the facts, and the same content as Markdown and JSON. */}
       <a class="agents-link" href="/agents"><span>Are you an AI Agent?</span> <span>Start here</span></a>

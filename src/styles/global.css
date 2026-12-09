@@ -266,6 +266,24 @@ button:focus-visible {
   color: var(--accent);
 }
 
+/* Email, LinkedIn and GitHub: a small mark before the word; only the word is underlined. */
+.topbar nav .nav-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+
+.topbar nav .nav-icon span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.topbar nav .nav-icon svg {
+  flex: none;
+  opacity: 0.9;
+}
+
 /* Zoom, home, Plan and the time in Lisbon, bottom left */
 .controls {
   left: 14px;
