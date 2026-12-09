@@ -39,11 +39,13 @@ fs.mkdirSync("public/og", { recursive: true });
 await shoot("/", "public/city.jpg", 1600, 1000);
 await shoot("/", "public/og/home.jpg", 1200, 630);
 
-// The List knows every place and its address.
-await page.goto(`${BASE}/list`, { waitUntil: "domcontentloaded" });
-const places = await page.$$eval("section[id]", (sections) =>
-  sections.map((s) => ({ id: s.id, path: s.querySelector("h2 a").getAttribute("href") })),
-);
+// The sitemap knows every place and its address; the last part of the address is the
+// name of its content file, which is the name Head.astro looks for in public/og/.
+const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
+const places = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map((m) => new URL(m[1]).pathname.replace(/\/$/, ""))
+  .filter((path) => path && !["/profile", "/agents"].includes(path))
+  .map((path) => ({ id: path.split("/").pop(), path }));
 for (const place of places) {
   await shoot(place.path, `public/og/${place.id}.jpg`, 1200, 630);
 }
