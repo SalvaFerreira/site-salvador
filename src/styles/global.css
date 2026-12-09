@@ -1683,8 +1683,8 @@ html.intro:not(.intro-shown) .topbar {
 }
 
 /* The whole card during the opening and its flight, even where it starts folded. */
-html.intro .topbar-more,
-html.intro-leaving .topbar-more {
+html.intro .topbar.is-folded .topbar-more,
+html.intro-leaving .topbar.is-folded .topbar-more {
   display: block;
 }
 
