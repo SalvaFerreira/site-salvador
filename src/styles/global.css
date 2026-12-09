@@ -171,7 +171,7 @@ button:focus-visible {
   color: var(--accent);
 }
 
-/* "AI agent? Start here": on the toggle's row, at the right */
+/* "Are you an AI Agent? Start here": on the toggle's row, at the right */
 .topbar .topbar-toggle {
   grid-column: 1;
 }
@@ -180,9 +180,16 @@ button:focus-visible {
   grid-column: 2;
   justify-self: end;
   align-self: end;
+  /* On phones it can take two lines: kept against the right edge. */
+  text-align: right;
   color: var(--muted);
   font-size: 13px;
   text-underline-offset: 3px;
+}
+
+/* If it needs two lines, it breaks between the question and "Start here". */
+.agents-link span {
+  white-space: nowrap;
 }
 
 .agents-link:hover {
