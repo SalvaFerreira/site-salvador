@@ -1191,7 +1191,7 @@ html:not(.city-ready) .skip-link {
 .panel-images {
   display: grid;
   gap: 12px;
-  margin-top: 18px;
+  margin: 14px 0 4px;
 }
 
 .panel-images img,

@@ -4,7 +4,7 @@ import { CATEGORY_COLOR, type Category, type Project, type Stop } from "./City";
 
 /** A picture, or a short silent video that loops like a GIF (still, with controls, for reduced motion). */
 function Media({ src, alt, poster }: { src: string; alt: string; poster?: string }) {
-  if (!src.endsWith(".mp4")) return <img src={src} alt={alt} loading="lazy" />;
+  if (!src.endsWith(".mp4")) return <img src={src} alt={alt} decoding="async" />;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return (
     <video
@@ -123,6 +123,14 @@ export default function Panel({ stop, projects, active, onClose, tour, email, li
               {project.period && <span className="panel-period">{project.period}</span>}
             </p>
           )}
+          {/* The pictures come first, before the text. */}
+          {project.images.length > 0 && (
+            <div className="panel-images">
+              {project.images.map((image) => (
+                <Media key={image.src} {...image} />
+              ))}
+            </div>
+          )}
           {project.summary && <p className="panel-summary">{project.summary}</p>}
           {project.stack.length > 0 && (
             <ul className="panel-stack" aria-label="Tools">
@@ -133,13 +141,6 @@ export default function Panel({ stop, projects, active, onClose, tour, email, li
           )}
           {/* Rendered from the project's Markdown file at build time. */}
           <div className="panel-body" dangerouslySetInnerHTML={{ __html: project.html }} />
-          {project.images.length > 0 && (
-            <div className="panel-images">
-              {project.images.map((image) => (
-                <Media key={image.src} {...image} />
-              ))}
-            </div>
-          )}
           {project.links.length > 0 && (
             <p className="panel-links">
               {project.links.map((link) => (
