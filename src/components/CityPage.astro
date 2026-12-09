@@ -52,17 +52,11 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
     </script>
     {
       /* The opening (Intro.astro): set before the first paint, so the map never flashes first.
-         Home page only, once per visit; ?intro shows it again. */
+         Home page only, every time it loads (not with ?shot, for the preview images). */
       !entry && (
         <script is:inline>
           (function () {
-            var params = new URLSearchParams(location.search);
-            if (params.has("shot")) return;
-            var seen = null;
-            try {
-              seen = sessionStorage.getItem("intro-seen");
-            } catch (e) {}
-            if (!seen || params.has("intro")) document.documentElement.classList.add("intro");
+            if (!new URLSearchParams(location.search).has("shot")) document.documentElement.classList.add("intro");
           })();
         </script>
       )

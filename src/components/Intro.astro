@@ -7,7 +7,7 @@
  * "intro:end" event).
  *
  * The class "intro" on <html> is set by a script in the head of CityPage.astro: only on
- * the home page, once per visit (sessionStorage), never with ?shot. ?intro forces it.
+ * the home page, every time it loads, never with ?shot.
  */
 ---
 
@@ -251,9 +251,6 @@
       presented();
       state = "leaving";
       window.removeEventListener("resize", onResize);
-      try {
-        sessionStorage.setItem("intro-seen", "1");
-      } catch (e) {}
 
       var first = bar.getBoundingClientRect();
       // Folded cards (phones) fold only once they are in the corner, so the flight keeps one shape.
