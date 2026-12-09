@@ -793,13 +793,13 @@ html:not(.city-ready) .skip-link {
   left: 0;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 15px 8px 11px;
+  gap: 8px;
+  padding: 6px 13px 6px 8px;
   border: 0;
   border-radius: 999px;
   background: var(--chip);
   color: var(--paper);
-  font: 16px/1.2 var(--serif);
+  font: 15px/1.2 var(--serif);
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
@@ -822,12 +822,12 @@ html:not(.city-ready) .skip-link {
 }
 
 .place-name {
-  font: 16px/1.2 var(--serif);
+  font: 15px/1.2 var(--serif);
 }
 
 .place-what {
   color: var(--muted);
-  font: 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 12.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .place-label:hover,
@@ -849,9 +849,9 @@ html:not(.city-ready) .skip-link {
   flex: none;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  margin: -4px 0;
+  width: 24px;
+  height: 24px;
+  margin: -3px 0;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 2px var(--dot, var(--accent));
@@ -860,8 +860,8 @@ html:not(.city-ready) .skip-link {
 
 .place-logo img {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
 }
 
@@ -1362,12 +1362,12 @@ html:not(.city-ready) .skip-link {
   /* Labels: the name only; places off screen are in the strip instead. */
   .place-label {
     gap: 6px;
-    padding: 6px 11px 6px 8px;
-    font-size: 15px;
+    padding: 5px 10px 5px 7px;
+    font-size: 14px;
   }
 
   .place-label .place-name {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .place-what,
