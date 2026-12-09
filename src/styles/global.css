@@ -6,6 +6,11 @@
   --muted: #b3ada1;
   /* Colour of work places and of the interface (CATEGORY_COLOR.job in City.tsx). */
   --accent: #e8833a;
+  /* The labels of the places: opaque warm paper over the map, dark ink. */
+  --label: #fbf8f2;
+  --label-ink: #1f2126;
+  --label-muted: #6e685e;
+  --label-shadow: 0 0 0 1px rgba(31, 33, 38, 0.07), 0 1px 2px rgba(31, 33, 38, 0.22), 0 6px 16px -6px rgba(31, 33, 38, 0.35);
   /* Width of the project panel on wide screens (PANEL_WIDTH_PX in City.tsx). */
   --panel-width: min(100vw, 620px);
 }
@@ -797,15 +802,15 @@ html:not(.city-ready) .skip-link {
   padding: 6px 13px 6px 8px;
   border: 0;
   border-radius: 999px;
-  background: var(--chip);
-  color: var(--paper);
+  background: var(--label);
+  color: var(--label-ink);
   font: 15px/1.2 var(--serif);
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
   visibility: hidden;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-  transition: background-color 0.16s ease;
+  box-shadow: var(--label-shadow);
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 /* the pointer down to the place */
@@ -818,6 +823,7 @@ html:not(.city-ready) .skip-link {
   height: 10px;
   background: inherit;
   border-radius: 0 0 3px 0;
+  box-shadow: 1px 1px 1px rgba(31, 33, 38, 0.12);
   transform: translateX(-50%) rotate(45deg);
 }
 
@@ -826,13 +832,19 @@ html:not(.city-ready) .skip-link {
 }
 
 .place-what {
-  color: var(--muted);
+  color: var(--label-muted);
   font: 12.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* Pointed at: white, ringed in the colour of its category */
 .place-label:hover,
 .place-label:focus-visible {
-  background: #0d0e10;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--dot, var(--accent)), 0 2px 4px rgba(31, 33, 38, 0.2), 0 10px 22px -8px rgba(31, 33, 38, 0.4);
+}
+
+.place-label:focus-visible {
+  outline: none;
 }
 
 .place-dot {
@@ -891,12 +903,12 @@ html:not(.city-ready) .skip-link {
   gap: 6px;
   box-sizing: border-box;
   width: 340px;
-  padding: 12px 14px 11px;
-  border-radius: 10px;
+  padding: 14px 16px 13px;
+  border-radius: 12px;
   /* Opaque, so the labels behind it do not show through. */
-  background: var(--ink);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-  color: var(--paper);
+  background: var(--label);
+  box-shadow: var(--label-shadow), 0 14px 30px -10px rgba(31, 33, 38, 0.35);
+  color: var(--label-ink);
   font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
   text-align: left;
   white-space: normal;
@@ -927,7 +939,7 @@ html:not(.city-ready) .skip-link {
 }
 
 .place-more-meta {
-  color: var(--muted);
+  color: var(--label-muted);
   font-size: 12px;
 }
 
@@ -940,12 +952,13 @@ html:not(.city-ready) .skip-link {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
-  color: #ddd6c9;
+  color: #3d3f44;
 }
 
 .place-more-open {
-  color: var(--accent);
+  color: #b85d1c;
   font-size: 12px;
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -968,7 +981,7 @@ html:not(.city-ready) .skip-link {
   width: 0;
   height: 0;
   border: 4px solid transparent;
-  border-left: 7px solid var(--muted);
+  border-left: 7px solid var(--label-muted);
   border-right: 0;
   transform: rotate(var(--toward, 0rad));
 }
@@ -1419,11 +1432,11 @@ html:not(.city-ready) .skip-link {
     padding: 8px 13px 8px 10px;
     border: 0;
     border-radius: 999px;
-    background: var(--chip);
-    color: var(--paper);
+    background: var(--label);
+    color: var(--label-ink);
     font: 14px/1.2 var(--serif);
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--label-shadow);
   }
 
   .controls {
