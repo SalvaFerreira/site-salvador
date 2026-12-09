@@ -196,6 +196,16 @@ function reach(width: number, height: number, zoom: number): number {
 }
 
 /**
+ * Where the top bar (the profile card) ends, in screen pixels. Read from its layout,
+ * not its painted box, so the opening animation that moves and scales it (Intro.astro)
+ * does not throw off the framing of the city or the labels.
+ */
+function topbarBottom(fallback: number): number {
+  const bar = document.querySelector<HTMLElement>(".topbar");
+  return bar ? bar.offsetTop + bar.offsetHeight : fallback;
+}
+
+/**
  * The note shown while the neighbourhoods arrive. Written straight into the page,
  * not through React state, so the scene is not drawn again for every neighbourhood.
  * The labels wait for the first neighbourhood (class city-ready, see global.css).
@@ -437,7 +447,7 @@ function CameraRig({ place, overview, reducedMotion, view, panelOpen, api }: Rig
     // Tight around the places: labels near the sides are kept on screen by LabelPositioner.
     const sides = Math.min(60, size.width * 0.04);
     // Labels stand above their spots, so a little room under the top bar (now the profile card) is enough.
-    const top = (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 100) + 30;
+    const top = topbarBottom(100) + 30;
     // Phones keep the filter, the strip of places and the clock at the bottom.
     const bottom = size.width <= NARROW_PX ? 210 : 70;
     const zoom = Math.min(
@@ -625,7 +635,7 @@ function LabelPositioner({ spots, places, panelOpen }: { spots: RefObject<LabelS
     const left = 12;
     const right = size.width - 12 - (panelOpen && size.width > 800 ? Math.min(PANEL_WIDTH_PX, size.width) : 0);
     if (remeasure || topEdge.current === 0) {
-      topEdge.current = (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 54) + 12;
+      topEdge.current = topbarBottom(54) + 12;
     }
     const top = topEdge.current;
     const narrow = size.width <= NARROW_PX;
