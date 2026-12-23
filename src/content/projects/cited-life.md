@@ -28,7 +28,10 @@ images:
     alt: "The section 'A little friend that keeps you company': Pebble with happy eyes, wearing all seven accessories at once, next to four promises. Below, a row of seven small Pebbles, each wearing one area's accessory: an eye mask for Sleep, sneakers for Move, a lunchbox for Eat, headphones for Mind, a badge with a target for Focus, a scarf for Quit and an armchair for Space."
 # No tools listed: this page is about the product, not how it is built.
 stack: []
-# links: none yet; the app is not launched and its repository is private.
+# The app is not launched and its repository is private; the website is live.
+links:
+  - label: "citedlife.com"
+    url: "https://citedlife.com/"
 ---
 
 **In active development.** Cited Life has not launched yet.
