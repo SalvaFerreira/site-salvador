@@ -52,6 +52,8 @@ export interface Project {
   images: { src: string; alt: string; poster?: string }[];
   stack: string[];
   links: { label: string; url: string }[];
+  /** The links go under the role, before the pictures. */
+  linksAtTop: boolean;
   html: string;
 }
 

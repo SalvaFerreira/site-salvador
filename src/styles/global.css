@@ -1093,6 +1093,11 @@ html:not(.city-ready) .skip-link {
   color: var(--accent);
 }
 
+/* Links shown under the role, before the pictures (linksAtTop in the content file). */
+.panel-links.is-top {
+  margin-top: 10px;
+}
+
 .panel-body ul {
   padding-left: 1.2em;
 }
@@ -1576,6 +1581,10 @@ html:not(.city-ready) .skip-link {
 .profile-page .profile-links {
   flex-wrap: wrap;
   margin: 0;
+}
+
+.profile-page .profile-links.is-top {
+  margin: 0 0 8px;
 }
 
 .profile-strengths {

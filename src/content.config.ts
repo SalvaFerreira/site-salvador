@@ -41,6 +41,8 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     /** Company or school website, email, profiles. */
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+    /** Shows the links under the role, before the pictures, instead of after the text. */
+    linksAtTop: z.boolean().default(false),
     /**
      * "work" marks the building at the coordinates and lives at /work/<file name>.
      * "now" is a spot without a building, at /now.

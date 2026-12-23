@@ -32,6 +32,8 @@ stack: []
 links:
   - label: "citedlife.com"
     url: "https://citedlife.com/"
+# The website first: it is the way to see the product.
+linksAtTop: true
 ---
 
 **In active development.** Cited Life has not launched yet.

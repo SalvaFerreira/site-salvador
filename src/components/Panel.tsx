@@ -39,6 +39,20 @@ interface Props {
   linkedin?: string;
 }
 
+/** The project's links: website, demo, source. */
+function Links({ project, top }: { project: Project; top?: boolean }) {
+  if (project.links.length === 0) return null;
+  return (
+    <p className={top ? "panel-links is-top" : "panel-links"}>
+      {project.links.map((link) => (
+        <a key={link.url} href={link.url} {...(link.url.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+          {link.label}
+        </a>
+      ))}
+    </p>
+  );
+}
+
 export default function Panel({ stop, projects, active, onClose, email, linkedin }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const first = projects[0];
@@ -102,6 +116,7 @@ export default function Panel({ stop, projects, active, onClose, email, linkedin
               {project.period && <span className="panel-period">{project.period}</span>}
             </p>
           )}
+          {project.linksAtTop && <Links project={project} top />}
           {/* The pictures come first, before the text. */}
           {project.images.length > 0 && (
             <div className="panel-images">
@@ -120,15 +135,7 @@ export default function Panel({ stop, projects, active, onClose, email, linkedin
           )}
           {/* Rendered from the project's Markdown file at build time. */}
           <div className="panel-body" dangerouslySetInnerHTML={{ __html: project.html }} />
-          {project.links.length > 0 && (
-            <p className="panel-links">
-              {project.links.map((link) => (
-                <a key={link.url} href={link.url} {...(link.url.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
-                  {link.label}
-                </a>
-              ))}
-            </p>
-          )}
+          {!project.linksAtTop && <Links project={project} />}
         </section>
       ))}
 
