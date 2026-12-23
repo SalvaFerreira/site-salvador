@@ -1068,14 +1068,11 @@ export default function City({
   initialPath,
   email,
   linkedin,
-  homeTitle = "Salvador Ferreira",
 }: {
   projects: Project[];
   initialPath?: string;
   email?: string;
   linkedin?: string;
-  /** Title of the page when no place is open. */
-  homeTitle?: string;
 }) {
   const live = useMemo(canRunCity, []);
   const allStops = useMemo(() => toStops(projects), [projects]);
@@ -1144,10 +1141,6 @@ export default function City({
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [projects]);
-
-  useEffect(() => {
-    document.title = current ? `${current.title} — Salvador Ferreira` : homeTitle;
-  }, [current, homeTitle]);
 
   // The camera frames the chosen places itself (CameraRig).
   const chooseFilter = (value: Filter) => setFilter(value);

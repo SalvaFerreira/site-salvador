@@ -158,7 +158,7 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
     </header>
 
     {/* After the profile card, so the keyboard meets who this is first, then the places, then the map controls. */}
-    <City client:only="react" projects={projects} initialPath={entry ? pathOf(entry) : undefined} email={contact.email} linkedin={contact.linkedin} homeTitle={homeTitle} />
+    <City client:only="react" projects={projects} initialPath={entry ? pathOf(entry) : undefined} email={contact.email} linkedin={contact.linkedin} />
 
     {
       /* A project's own address: its text is in the page itself, for readers that do not
