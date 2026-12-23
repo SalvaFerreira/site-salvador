@@ -2,7 +2,7 @@
 import City from "./City";
 import Head from "./Head.astro";
 import Intro from "./Intro.astro";
-import { CV_IMAGE, CV_PATH, getContact, getHomeTitle, getPerson, getPlaces, getProfile, htmlOf, PORTRAIT, hasCv, pathOf, SITE_NAME, type Entry } from "../lib/places";
+import { CV_IMAGE, CV_PATH, getContact, getPerson, getPlaces, getProfile, htmlOf, PORTRAIT, hasCv, pathOf, SITE_NAME, type Entry } from "../lib/places";
 import "../styles/global.css";
 
 interface Props {
@@ -14,7 +14,6 @@ const places = await getPlaces();
 const profile = await getProfile();
 const contact = await getContact();
 const person = entry ? undefined : await getPerson(Astro.site);
-const homeTitle = await getHomeTitle();
 const projects = places.map((e) => ({
   slug: e.id,
   path: pathOf(e),
@@ -46,7 +45,7 @@ const description = entry ? `${entry.data.title} — ${entry.data.place}` : `${p
 <!doctype html>
 <html lang="en">
   <head>
-    <Head title={entry?.data.title} fullTitle={entry ? undefined : homeTitle} description={description} image={entry?.id} jsonLd={person} />
+    <Head description={description} image={entry?.id} jsonLd={person} />
     <script is:inline>
       // ?shot hides the interface, for taking the preview images; ?shot=labels keeps the labels of the places.
       (function () {

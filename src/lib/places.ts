@@ -20,11 +20,6 @@ export function htmlOf(rendered: { html?: string } | undefined): string {
     .replace(/<a (?![^>]*\btarget=)(?=[^>]*\bhref="https?:\/\/)/g, '<a target="_blank" rel="noopener" ');
 }
 
-/** Title of the home page (the browser tab, search results and link previews). */
-export async function getHomeTitle(): Promise<string> {
-  return `Profile - ${SITE_NAME}`;
-}
-
 export function pathOf(entry: Entry): string {
   return entry.data.kind === "work" ? `/work/${entry.id}` : `/${entry.data.kind}`;
 }

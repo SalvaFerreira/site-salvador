@@ -4,9 +4,6 @@ import Analytics from "@vercel/analytics/astro";
 import { SITE_NAME } from "../lib/places";
 
 interface Props {
-  title?: string;
-  /** The whole title, for the home page (otherwise "<title> — <name>"). */
-  fullTitle?: string;
   description: string;
   /** Name of the preview image in public/og/, without extension. */
   image?: string;
@@ -14,8 +11,7 @@ interface Props {
   jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, image, jsonLd } = Astro.props;
-const fullTitle = Astro.props.fullTitle ?? (title ? `${title} — ${SITE_NAME}` : SITE_NAME);
+const { description, image, jsonLd } = Astro.props;
 const base = Astro.site ?? Astro.url;
 const canonical = new URL(Astro.url.pathname, base);
 const preview = image && existsSync(`./public/og/${image}.jpg`) ? image : "home";
@@ -29,7 +25,7 @@ const imageUrl = new URL(`/og/${preview}.jpg`, base);
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<!-- The tab always shows just the name; link previews (og:title) still name the page. -->
+<!-- Every page, and every link preview, is titled with just the name. -->
 <title>{SITE_NAME}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
@@ -40,7 +36,7 @@ const imageUrl = new URL(`/og/${preview}.jpg`, base);
 <link rel="help" href="/agents" title="For AI agents" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={SITE_NAME} />
-<meta property="og:title" content={fullTitle} />
+<meta property="og:title" content={SITE_NAME} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={imageUrl} />
